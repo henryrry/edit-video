@@ -10,4 +10,16 @@ import { enableTailwind } from '@remotion/tailwind-v4';
 
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
-Config.overrideWebpackConfig(enableTailwind);
+Config.setDelayRenderTimeoutInMilliseconds(600000);
+
+Config.overrideWebpackConfig((currentConfiguration) => {
+  const withTailwind = enableTailwind(currentConfiguration);
+  return {
+    ...withTailwind,
+    output: {
+      ...withTailwind.output,
+      hashFunction: "xxhash64",
+    },
+    cache: false, // Tắt Webpack cache đĩa để loại bỏ hoàn toàn lỗi wasm-hash trên Node.js v24
+  };
+});
